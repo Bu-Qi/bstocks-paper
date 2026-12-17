@@ -1,0 +1,36 @@
+[Unit]
+Description=bStocks public data paper portfolio (simulation only)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=4
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=bstocks-paper
+StateDirectoryMode=0700
+Environment=STATE_DIRECTORY=/var/lib/bstocks-paper
+WorkingDirectory=/var/lib/bstocks-paper
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/env node --dns-result-order=ipv4first --max-old-space-size=80 /opt/bstocks-paper/daemon.mjs
+Restart=on-failure
+RestartSec=60
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+Nice=15
+CPUQuota=15%
+MemoryMax=160M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0c1015" />
+    <meta name="referrer" content="no-referrer" />
+    <title>bStocks · 多策略模拟盘</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="wrap">
+        <div class="brand">
+          <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+            <path fill="#e8ff85" d="M4 8.5 15 3v19L4 27zm14 4 13-6V17l-13 6zm0 14 13-6V28l-13 6z" /></svg
+          >bStocks <span>模拟盘</span>
+        </div>
+        <nav id="nav" aria-label="模拟盘页面">
+          <button data-page="test" aria-pressed="true">组合回测</button
+          ><button data-page="paper">模拟账户</button><button data-page="market">行情扫描</button
+          ><button data-page="fills">成交记录</button>
+        </nav>
+        <div class="actions">
+          <button id="about" class="bare" aria-label="策略与数据说明" title="策略与数据说明">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v5m0-9v1" />
+            </svg>
+          </button>
+          <button id="tune" class="btn">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 7h4m4 0h10M3 17h10m4 0h4" />
+              <circle cx="9" cy="7" r="2.2" />
+              <circle cx="15" cy="17" r="2.2" /></svg
+            >回测参数
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="top">
+        <div>
+          <h1 id="title">多策略组合</h1>
+          <div id="subtitle" class="muted">读取历史行情…</div>
+        </div>
+        <div class="seg" id="period" aria-label="回测区间">
+          <button data-days="7">7 天</button><button data-days="14">14 天</button
+          ><button data-days="30" aria-pressed="true">30 天</button>
+        </div>
+        <div class="seg" id="journal" hidden>
+          <button data-log="test" aria-pressed="true">回测</button><button data-log="paper">模拟盘</button>
+        </div>
+        <button class="btn" id="refresh" hidden>
+          <svg viewBox="0 0 24 24"><path d="M20 10A8 8 0 1 0 19 17M20 4v6h-6" /></svg>刷新行情
+        </button>
+      </div>
+      <div id="loading" role="status" class="panel">正在计算组合净值…</div>
+      <div id="screen" hidden>
+        <div id="demoNote" class="notice" hidden>
+          离线演示使用合成数据，包括基准价格。模拟账户演示最后 24 小时的记账过程，未连接外部行情。
+        </div>
+        <div id="notice" hidden class="notice" role="status"></div>
+        <section id="overview" class="cols">
+          <article class="panel equity">
+            <div class="statHead">
+              <div>
+                <div class="muted" id="eqLabel">期末净值 <small>USDT</small></div>
+                <div class="total"><b id="value">—</b><span id="pct" class="pill">—</span></div>
+              </div>
+              <div class="mini" id="mini"></div>
+            </div>
+            <div class="chartHead">
+              <span id="seriesLabel" class="legend">组合收益</span
+              ><button id="benchmark" class="legend" aria-pressed="true">SPYB 基准</button>
+              <div class="seg tight" id="modes">
+                <button data-mode="ret" aria-pressed="true">收益率</button
+                ><button data-mode="dd">回撤</button>
+              </div>
+            </div>
+            <div id="chart" tabindex="0" aria-label="逐小时曲线，左右方向键查看数值">
+              <div id="canvas"></div>
+              <div class="tip" id="tip" hidden></div>
+            </div>
+            <div class="under" id="under"></div>
+          </article>
+          <article class="panel strat">
+            <h2>策略表现 <small id="unit">净盈亏 · USDT</small></h2>
+            <div id="parts"></div>
+            <div id="risk"></div>
+          </article>
+        </section>
+        <section class="panel tableBox" id="positions" hidden></section>
+        <section class="panel tableBox" id="scan">
+          <div class="row">
+            <h2>行情扫描 <small id="cover"></small></h2>
+            <div class="rowtools">
+              <span class="muted stamp" id="stamp"></span
+              ><button class="bare slim" id="more">查看全部</button>
+            </div>
+          </div>
+          <div class="tools">
+            <div id="filters" class="seg tight">
+              <button data-filter="all" aria-pressed="true">全部</button
+              ><button data-filter="hit">策略候选</button><button data-filter="spread">美股折溢价</button>
+            </div>
+            <label class="find"
+              ><svg viewBox="0 0 24 24">
+                <circle cx="10" cy="10" r="6.5" />
+                <path d="m15 15 6 6" /></svg
+              ><input
+                type="search"
+                id="search"
+                autocomplete="off"
+                placeholder="搜索代码或名称"
+                aria-label="搜索交易对"
+            /></label>
+          </div>
+          <div id="mobileQuote" class="muted fine"></div>
+          <div id="quoteNote" class="muted fine"></div>
+          <div id="marketTable"></div>
+          <div id="marketPager" class="pager"></div>
+        </section>
+        <section class="panel tableBox" id="transactions" hidden>
+          <div class="row">
+            <h2>模拟成交 <small id="journalCount"></small></h2>
+            <button id="download" class="btn">导出 CSV</button>
+          </div>
+          <div class="tools">
+            <div class="seg tight" id="sleeve"></div>
+            <input
+              class="query"
+              id="fillSearch"
+              type="search"
+              placeholder="筛选代码"
+              aria-label="筛选成交代码"
+            />
+          </div>
+          <div id="tradeTable"></div>
+          <div id="tradePager" class="pager"></div>
+        </section>
+        <section id="audit" hidden class="panel">
+          <h2>核对后台账本</h2>
+          <p>
+            页面依据同一时段的公开 K 线独立复算。可导入本地服务导出的 state.json
+            核对净值，文件只在本机读取。
+          </p>
+          <label class="btn">选择账本<input type="file" id="upload" accept=".json" class="vis" /></label
+          ><span id="auditResult" role="status"></span>
+        </section>
+      </div>
+      <footer>
+        <span>仅模拟交易 · 无下单与转账权限 · 时间均为北京时间</span
+        ><button id="how" class="slim bare">查看规则与数据来源</button>
+      </footer>
+    </main>
+    <dialog id="dialog">
+      <div class="modalHead">
+        <h2 id="dialogTitle"></h2>
+        <button class="bare" id="close" aria-label="关闭">×</button>
+      </div>
+      <div id="detail"></div>
+      <form id="settings" hidden>
+        <p class="muted">仅调整历史回测。不会重置或变更后台模拟账户。</p>
+        <label
+          >初始资金（USDT）<input name="capital" type="number" required min="100" max="10000000" step="1"
+        /></label>
+        <div class="two">
+          <label>单边费率（%）<input name="fee" type="number" required min="0" max="1" step=".01" /></label
+          ><label
+            >单边滑点（%）<input name="slip" type="number" min="0" max="3" required step=".01"
+          /></label>
+        </div>
+        <label
+          >近 24 小时最低成交额（USDT）<input
+            name="liquidity"
+            type="number"
+            min="0"
+            max="1000000000"
+            step="1"
+            required
+        /></label>
+        <fieldset>
+          <legend>策略选择 · 等额分配</legend>
+          <div id="toggles" class="two"></div>
+        </fieldset>
+        <p class="muted" id="formMsg" role="status"></p>
+        <div class="modalActions">
+          <button class="btn" type="button" id="reset">恢复默认</button
+          ><button class="btn ok" type="submit">重新回测</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="ui.mjs"></script>
+  </body>
+</html>
