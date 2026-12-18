@@ -56,11 +56,21 @@
           <svg viewBox="0 0 24 24"><path d="M20 10A8 8 0 1 0 19 17M20 4v6h-6" /></svg>刷新行情
         </button>
       </div>
-      <div id="loading" role="status" class="panel">正在计算组合净值…</div>
+      <section id="loading" role="status" class="panel">
+        <strong id="loadText">正在计算组合净值…</strong>
+        <div hidden id="loadExtra">
+          <progress id="loadProgress" aria-label="加载进度" max="1" value="0"></progress>
+          <div class="loadActions">
+            <span class="muted" id="loadInfo">首次打开需要读取约 33 天的公开行情。仅在本机计算。</span
+            ><a class="btn" href="?demo=1">查看合成演示</a>
+          </div>
+        </div>
+      </section>
       <div id="screen" hidden>
         <div id="demoNote" class="notice" hidden>
           离线演示使用合成数据，包括基准价格。模拟账户演示最后 24 小时的记账过程，未连接外部行情。
         </div>
+        <div class="notice" id="hostingNote" hidden></div>
         <div id="notice" hidden class="notice" role="status"></div>
         <section id="overview" class="cols">
           <article class="panel equity">
@@ -151,7 +161,14 @@
         </section>
       </div>
       <footer>
-        <span>仅模拟交易 · 无下单与转账权限 · 时间均为北京时间</span
+        <a
+          id="sourceLink"
+          hidden
+          rel="noopener"
+          target="_blank"
+          href="https://github.com/Bu-Qi/bstocks-paper"
+          >GitHub 源码</a
+        ><span>仅模拟交易 · 无下单与转账权限 · 时间均为北京时间</span
         ><button id="how" class="slim bare">查看规则与数据来源</button>
       </footer>
     </main>

@@ -1,5 +1,6 @@
 import { H, defaults, names, init, replay, advance, scan } from './engine.mjs';
 import { clock, barsFor, tickers, universe } from './feed.mjs';
+const hosted = document.documentElement.dataset.public === 'true';
 const $ = (id) => document.getElementById(id),
   put = (id, s) => ($(id).textContent = s),
   html = (id, s) => ($(id).innerHTML = s);
@@ -93,7 +94,7 @@ function about() {
       fmt(m.start) +
       ' 以 10,000 USDT 空仓开始，首根完整小时 K 线在 ' +
       fmt(m.start + H) +
-      ' 结束。后台服务按小时独立记账。网页根据币安数据复算，未直连后台。若行情延迟或数据被修订，结果可能不同。</p>' +
+      ' 结束。网页根据币安已收盘小时线独立复算。若行情延迟或数据被修订，结果可能不同。公开版仅在本浏览器保存模拟起点，超过 30 天后再次打开将开始新周期。</p>' +
       '<p>回测是截至 ' +
       fmt(m.end) +
       ' 的固定历史样本。取当时可交易的 ' +
@@ -206,7 +207,7 @@ function render() {
     refresh: (mk || on) && !m.demo,
     scan: test || mk,
     positions: on,
-    audit: on && !m.demo,
+    audit: on && !m.demo && !hosted,
     transactions: tr,
   }))
     $(id).hidden = !v;
@@ -279,6 +280,13 @@ function render() {
           : '可用资金 ' + num(b.parts.reduce((s, p) => s + p.cash, 0)) + ' USDT')
     );
     draw();
+  }
+  if (hosted && !m.demo) {
+    const fallback = m.catalogFallback ? '部分交易对信息采用 2026/12/18 的公开目录。' : '';
+    const note =
+      (on || (tr && log === 'paper') ? '本浏览器独立模拟，仅保存起点，未连接私人账本。' : '') + fallback;
+    $('hostingNote').hidden = !note;
+    put('hostingNote', note);
   }
   if (mk || test) marketTable();
   if (on) positions(b);
@@ -1060,17 +1068,54 @@ async function sync() {
 }
 btn('refresh', () => void sync());
 async function start() {
-  const snapshot = await fetch('./sample.json');
-  if (!snapshot.ok) throw Error('样本暂不可用');
-  m = await snapshot.json();
+  if (hosted) {
+    $('sourceLink').hidden = false;
+    const requestedDemo = new URLSearchParams(location.search).get('demo') === '1';
+    if (!requestedDemo) {
+      $('loadExtra').hidden = false;
+      put('subtitle', '仅模拟交易 · 读取公开行情');
+      try {
+        const { marketSample } = await import('./pages.mjs');
+        m = await marketSample((text, progress) => {
+          put('loadText', text);
+          $('loadProgress').value = progress;
+        });
+      } catch {
+        $('loadProgress').hidden = true;
+        put('loadText', '暂时无法取得完整行情');
+        put('loadInfo', '请检查网络或稍后刷新。也可使用合成数据体验看板。');
+        const retry = document.createElement('a');
+        retry.className = 'btn';
+        retry.href = './';
+        retry.textContent = '重试';
+        $('loadExtra').querySelector('.loadActions').append(retry);
+        return;
+      }
+    } else {
+      const { demo } = await import('./demo.mjs');
+      m = demo();
+    }
+  } else {
+    const snapshot = await fetch('./sample.json');
+    if (!snapshot.ok) throw Error('样本暂不可用');
+    m = await snapshot.json();
+  }
   live = m;
   asOf = m.now;
-  feedNote = '历史快照';
+  feedNote = m.publicPage ? '公开报价' : '历史快照';
   refMap = m.refs;
   fxData = m.fx;
   universe0 = Object.fromEntries(Object.entries(m.assets).map(([s, { bars, quote, ...a }]) => [s, a]));
   marks = Object.fromEntries(Object.entries(m.assets).map(([s, a]) => [s, a.quote]));
   paper = init(m.start);
+  if (m.publicPage && m.start < m.end) {
+    try {
+      paper = advance(paper, m);
+    } catch {
+      status = '当前账本需要完整的小时数据，暂停结算。';
+    }
+  }
+  if (m.publicPage) lastSync = m.now;
   view = scan(live);
   html(
     'sleeve',
@@ -1080,6 +1125,12 @@ async function start() {
     paper = advance(paper, m);
     feedNote = '合成行情';
     $('demoNote').hidden = false;
+    if (hosted) {
+      const back = document.createElement('a');
+      back.textContent = '切换到公开行情';
+      back.href = './';
+      $('demoNote').append(' ', back);
+    }
     $('filters').querySelector('[data-filter="spread"]').hidden = true;
     $('benchmark').textContent = '合成基准';
     rerun();
@@ -1112,5 +1163,6 @@ async function start() {
   });
 }
 start().catch(() => {
-  put('loading', '行情样本加载失败，请检查网络后刷新页面。');
+  $('loadProgress').hidden = true;
+  put('loadText', '行情样本加载失败，请检查网络后刷新页面。');
 });

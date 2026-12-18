@@ -1063,3 +1063,45 @@ input[type='checkbox'] {
     margin-bottom: 5px;
   }
 }
+
+#loading {
+  padding: clamp(24px, 4vw, 48px);
+}
+#loadText {
+  font-size: 1.1rem;
+}
+#loadProgress {
+  width: 100%;
+  height: 9px;
+  display: block;
+  accent-color: var(--accent);
+  margin: 20px 0;
+}
+.loadActions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  font-size: 0.9rem;
+}
+.loadActions span {
+  flex: 1 1 260px;
+}
+.loadActions a,
+.notice a,
+#sourceLink {
+  font-weight: 600;
+  text-decoration: none;
+}
+.loadActions a {
+  color: var(--accent);
+  flex: none;
+}
+.notice a {
+  white-space: nowrap;
+}
+#sourceLink:hover,
+.notice a:hover {
+  text-decoration: underline;
+}
