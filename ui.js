@@ -1,5 +1,5 @@
-import { H, defaults, names, init, replay, advance, scan } from './engine.mjs';
-import { clock, barsFor, tickers, universe } from './feed.mjs';
+import { H, defaults, names, init, replay, advance, scan } from './engine.js';
+import { clock, barsFor, tickers, universe } from './feed.js';
 const hosted = document.documentElement.dataset.public === 'true';
 const $ = (id) => document.getElementById(id),
   put = (id, s) => ($(id).textContent = s),
@@ -1075,7 +1075,7 @@ async function start() {
       $('loadExtra').hidden = false;
       put('subtitle', '仅模拟交易 · 读取公开行情');
       try {
-        const { marketSample } = await import('./pages.mjs');
+        const { marketSample } = await import('./pages.js');
         m = await marketSample((text, progress) => {
           put('loadText', text);
           $('loadProgress').value = progress;
@@ -1092,7 +1092,7 @@ async function start() {
         return;
       }
     } else {
-      const { demo } = await import('./demo.mjs');
+      const { demo } = await import('./demo.js');
       m = demo();
     }
   } else {

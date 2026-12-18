@@ -1,6 +1,6 @@
-import { H, WARM, quality } from './engine.mjs';
-import { api, get, clock, universe, barsFor, tickers } from './feed.mjs';
-import { pairs } from './pairs.mjs';
+import { H, WARM, quality } from './engine.js';
+import { api, get, clock, universe, barsFor, tickers } from './feed.js';
+import { pairs } from './pairs.js';
 
 const symbolOK = (s) => /^[A-Z0-9]{1,20}USDT$/.test(s);
 const windowSize = 30 * 24 + WARM;

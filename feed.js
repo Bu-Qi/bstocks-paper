@@ -1,4 +1,4 @@
-import { cleanBars, H, WARM } from './engine.mjs';
+import { cleanBars, H, WARM } from './engine.js';
 export const api = 'https://data-api.binance.vision/api/v3/';
 export const catUrl =
   'https://www.binance.com/bapi/asset/v2/public/asset-service/product/get-products?includeEtf=true';

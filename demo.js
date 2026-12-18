@@ -1,5 +1,5 @@
 // Reproducible local fixtures. No market data, credentials or network access.
-import { H, WARM } from './web/engine.mjs';
+import { H, WARM } from './engine.js';
 
 export function demo() {
   const end = Date.UTC(2025, 1, 1, 16);
